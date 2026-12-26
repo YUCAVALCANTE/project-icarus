@@ -1,4 +1,4 @@
-<p align="center"><a href="https://yucavalcante.com/project-icarus/"><img src="docs/img/capa.jpg" alt="Project Icarus: painel de aeroporto com faixa amarela, setas e um avião" width="100%"></a></p>
+<p align="center"><a href="https://yucavalcante.com/project-icarus/"><img src="docs/img/capa.jpg" alt="Project Icarus: viajante olha um avião pela janela do saguão ao pôr do sol" width="100%"></a></p>
 
 # Project Icarus
 

@@ -44,8 +44,23 @@ const MARGEM = 25, LANCHE = 15;
 let postos = 2;
 const hora = (m) => { const h = 6 + Math.floor(m / 60); return String(h).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
 function celulas(antigo, txt) {
-  return `<span class="flaps" aria-hidden="true">${[...txt].map((c, i) => `<i class="${antigo !== undefined && antigo[i] !== c ? 'vira' : ''}">${c === ' ' ? '' : c}</i>`).join('')}</span><span class="so-leitor">${txt}</span>`;
+  return `<span class="flaps" aria-hidden="true">${[...txt].map((c, i) => `<i data-c="${c}" data-de="${antigo?.[i] ?? c}">${c === ' ' ? '' : c}</i>`).join('')}</span><span class="so-leitor">${txt}</span>`;
 }
+// Cada lâmina passa por algumas letras até parar na certa, como no painel de verdade.
+const calmo = matchMedia('(prefers-reduced-motion: reduce)'), RODA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+function virar(cel, de, para, passos, atraso) {
+  if (calmo.matches) return;
+  const seq = Array.from({ length: passos }, (_, k) => RODA[(RODA.indexOf(para) - passos + k + 72) % 36]); seq.push(para);
+  let k = 0, atual = de; cel.textContent = de.trim();
+  const passo = () => {
+    if (!cel.isConnected) return;
+    const novo = seq[k++]; cel.textContent = novo.trim();
+    const f = document.createElement('u'); f.textContent = atual.trim(); cel.append(f);
+    f.animate([{ transform: 'rotateX(0)' }, { transform: 'rotateX(-90deg)' }], { duration: 70, easing: 'ease-in' }).onfinish = () => { f.remove(); atual = novo; if (k < seq.length) passo(); };
+  };
+  setTimeout(passo, atraso);
+}
+$$('.tit i').forEach((c, i) => virar(c, ' ', c.dataset.c, 9 + i * 3, 250));
 let antes = [];
 function desenhar() {
   const r = simular(postos), linhas = [];
@@ -55,6 +70,7 @@ function desenhar() {
   }
   const pior = Math.max(...linhas.map((l) => +l[3]));
   $('#pn').innerHTML = linhas.map((l, i) => `<tr class="${pior > 0 && +l[3] === pior ? 'pior' : ''}">${l.map((c, j) => `<td>${celulas(antes[i]?.[j], c)}</td>`).join('')}</tr>`).join('');
+  $$('#pn i').forEach((c, i) => { if (c.dataset.de !== c.dataset.c) virar(c, c.dataset.de, c.dataset.c, 3 + (i % 4), (i % 7) * 25); });
   antes = linhas;
   const comTempo = r.quem.filter((q) => MARGEM - q.espera >= LANCHE).length, venda = comTempo * 0.25 * 32;
   $('#ver').textContent = L(
